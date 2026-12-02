@@ -1,0 +1,70 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Calendar Agenda for Command Palette//Demo//EN
+METHOD:PUBLISH
+X-WR-CALNAME:Demo
+X-WR-CALDESC:Made-up meetings that repeat every day\, for trying Calendar Agenda.
+BEGIN:VEVENT
+UID:demo-standup@calendar-agenda
+DTSTAMP:20261201T000000Z
+DTSTART:20260101T090000
+DTEND:20260101T091500
+RRULE:FREQ=DAILY
+SUMMARY:Daily stand-up
+LOCATION:Microsoft Teams Meeting
+ORGANIZER;CN=Jordan Lee:mailto:jordan@example.com
+X-MICROSOFT-SKYPETEAMSMEETINGURL:https://teams.microsoft.com/l/meetup-join/19%3ameeting_demo%40thread.v2/0
+DESCRIPTION:A demo meeting with a Teams link.
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-review@calendar-agenda
+DTSTAMP:20261201T000000Z
+DTSTART:20260101T110000
+DTEND:20260101T120000
+RRULE:FREQ=DAILY
+SUMMARY:Design review
+LOCATION:https://meet.google.com/abc-defg-hij
+ORGANIZER;CN=Priya Shah:mailto:priya@example.com
+DESCRIPTION:A demo meeting with a Google Meet link.\n\nAgenda:\n1. New sign-up screens\n2. Open questions
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-lunch@calendar-agenda
+DTSTAMP:20261201T000000Z
+DTSTART:20260101T130000
+DTEND:20260101T134500
+RRULE:FREQ=DAILY
+SUMMARY:Lunch break
+LOCATION:Café Lumen
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-planning@calendar-agenda
+DTSTAMP:20261201T000000Z
+DTSTART:20260101T150000
+DTEND:20260101T160000
+RRULE:FREQ=DAILY
+SUMMARY:Planning
+LOCATION:Room 4.12
+ORGANIZER;CN=Maria Rossi:mailto:maria@example.com
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-1on1@calendar-agenda
+DTSTAMP:20261201T000000Z
+DTSTART:20260101T173000
+DTEND:20260101T180000
+RRULE:FREQ=DAILY
+SUMMARY:1:1 check-in
+URL:https://contoso.zoom.us/j/81234567890
+DESCRIPTION:A demo meeting with a Zoom link.
+END:VEVENT
+BEGIN:VEVENT
+UID:demo-evening@calendar-agenda
+DTSTAMP:20261201T000000Z
+DTSTART:20260101T203000
+DTEND:20260101T210000
+RRULE:FREQ=DAILY
+SUMMARY:Evening sync with the Tokyo office
+LOCATION:Microsoft Teams Meeting
+X-MICROSOFT-SKYPETEAMSMEETINGURL:https://teams.microsoft.com/l/meetup-join/19%3ameeting_tokyo%40thread.v2/0
+END:VEVENT
+END:VCALENDAR

@@ -54,6 +54,9 @@ Where to find each link:
 | **iCloud** | Calendar app > share the calendar > turn on **Public Calendar** > copy the link (`webcal://` links work too). |
 | **Anything else** | Any `https://` or `webcal://` link to an `.ics` file. |
 
+To try the extension before adding your own calendars, paste this demo calendar. It holds made-up meetings that repeat every day:
+`https://raw.githubusercontent.com/ivanbrillo/CalendarAgendaForCmdPal/main/docs/demo-calendar.ics`
+
 If you have several accounts, add one link for each. Some organizations turn off calendar publishing. In that case, ask IT whether ICS publishing can be enabled for your account.
 
 Settings:
@@ -104,7 +107,7 @@ tools/                icon, demo calendar and screenshot generators
 
 ## Releasing
 
-Pushing a tag such as `v1.0.0` runs the **Release** workflow. It builds x64 and arm64 MSIX packages and a `.msixbundle`, then attaches them to a GitHub release. The packages are unsigned unless the `SIGNING_PFX_BASE64` and `SIGNING_PFX_PASSWORD` secrets are set. Unsigned packages are fine for the Microsoft Store, which signs them itself. To build for the Store listing, set the repository variables `STORE_IDENTITY_NAME`, `STORE_PUBLISHER` and `STORE_PUBLISHER_DISPLAY_NAME` to the values Partner Center shows under *Product identity*.
+Pushing a tag such as `v1.0.0` runs the **Release** workflow. It builds x64 and arm64 MSIX packages and a `.msixbundle`, then attaches them to a GitHub release. The packages are unsigned unless the `SIGNING_PFX_BASE64` and `SIGNING_PFX_PASSWORD` secrets are set. Unsigned packages are fine for the Microsoft Store, which signs them itself. To build for the Store listing, set the repository variables `STORE_IDENTITY_NAME`, `STORE_PUBLISHER` and `STORE_PUBLISHER_DISPLAY_NAME` to the values Partner Center shows under *Product identity*. [docs/PUBLISHING.md](docs/PUBLISHING.md) has the full Store and WinGet steps.
 
 ## Credits
 
