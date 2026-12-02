@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Run the checks
+        run: dotnet run --project tests/IcsSmokeTest -c Release
+
+      - name: Build the x64 package
+        shell: pwsh
+        run: ./build-msix.ps1 -Platforms x64 -NoBundle
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CalendarAgenda-x64-unsigned
+          path: artifacts/*.msix
+          retention-days: 14

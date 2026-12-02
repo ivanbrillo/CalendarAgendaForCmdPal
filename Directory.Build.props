@@ -1,0 +1,17 @@
+<Project>
+  <PropertyGroup>
+    <Platforms>x64;ARM64</Platforms>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisMode>Recommended</AnalysisMode>
+    <_SkipUpgradeNetAnalyzersNuGetWarning>true</_SkipUpgradeNetAnalyzersNuGetWarning>
+    <NuGetAuditMode>direct</NuGetAuditMode>
+    <PlatformTarget>$(Platform)</PlatformTarget>
+  </PropertyGroup>
+
+  <!-- The WinRT projection generator (cswinrt.exe) crashes on paths over 260 characters.
+       When the source lives in a deep folder, build into a short one instead. -->
+  <PropertyGroup Condition="$(MSBuildProjectDirectory.Length) &gt; 100">
+    <BaseIntermediateOutputPath>$(LOCALAPPDATA)\Temp\calendar-agenda-build\obj\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(LOCALAPPDATA)\Temp\calendar-agenda-build\bin\$(MSBuildProjectName)\</BaseOutputPath>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,87 @@
+name: Release
+
+# Builds x64 + arm64 MSIX packages and a .msixbundle, and attaches them to a GitHub release.
+# Start it by pushing a tag (git tag v1.0.0 && git push origin v1.0.0) or from the Actions tab.
+#
+# Optional settings (repository Settings > Secrets and variables > Actions):
+#   secrets   SIGNING_PFX_BASE64, SIGNING_PFX_PASSWORD   code-signing certificate (base64 .pfx) for
+#                                                       packages people can install directly
+#   variables STORE_IDENTITY_NAME, STORE_PUBLISHER,     the Microsoft Store identity from Partner Center
+#             STORE_PUBLISHER_DISPLAY_NAME              (Product management > Product identity)
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, e.g. 1.0.1
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      SIGNING_PFX_BASE64: ${{ secrets.SIGNING_PFX_BASE64 }}
+      SIGNING_PFX_PASSWORD: ${{ secrets.SIGNING_PFX_PASSWORD }}
+      STORE_IDENTITY_NAME: ${{ vars.STORE_IDENTITY_NAME }}
+      STORE_PUBLISHER: ${{ vars.STORE_PUBLISHER }}
+      STORE_PUBLISHER_DISPLAY_NAME: ${{ vars.STORE_PUBLISHER_DISPLAY_NAME }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Work out the version
+        id: version
+        shell: pwsh
+        run: |
+          $version = if ('${{ github.event_name }}' -eq 'workflow_dispatch') { '${{ inputs.version }}' } else { '${{ github.ref_name }}' }
+          $version = $version -replace '^v', ''
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Version must look like 1.2.3, got '$version'." }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Run the checks
+        run: dotnet run --project tests/IcsSmokeTest -c Release
+
+      - name: Build the packages
+        shell: pwsh
+        run: |
+          $options = @{ Version = '${{ steps.version.outputs.version }}' }
+          if ($env:STORE_IDENTITY_NAME) { $options.IdentityName = $env:STORE_IDENTITY_NAME }
+          if ($env:STORE_PUBLISHER) { $options.Publisher = $env:STORE_PUBLISHER }
+          if ($env:STORE_PUBLISHER_DISPLAY_NAME) { $options.PublisherDisplayName = $env:STORE_PUBLISHER_DISPLAY_NAME }
+          if ($env:SIGNING_PFX_BASE64) {
+            $pfx = Join-Path $env:RUNNER_TEMP 'signing.pfx'
+            [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:SIGNING_PFX_BASE64))
+            $options.CertificatePath = $pfx
+            $options.CertificatePassword = $env:SIGNING_PFX_PASSWORD
+          }
+          ./build-msix.ps1 @options
+
+      - name: Create the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = '${{ steps.version.outputs.version }}'
+          $tag = "v$version"
+          $signed = [bool]$env:SIGNING_PFX_BASE64
+          $notes = @"
+          Calendar Agenda for Command Palette $version
+
+          **Install:** from the Microsoft Store or WinGet once available, or build from source (see the README).
+
+          Files:
+          - ``CalendarAgenda_$version.0.msixbundle``: x64 + arm64 bundle$(if (-not $signed) { ' (unsigned, for Microsoft Store submission)' })
+          - ``CalendarAgenda_$version.0_x64.msix`` / ``_arm64.msix``: single-architecture packages
+          "@
+          if (-not (gh release view $tag 2>$null)) {
+            gh release create $tag --title "Calendar Agenda $version" --notes $notes --target $env:GITHUB_SHA
+          }
+          gh release upload $tag (Get-ChildItem artifacts -File).FullName --clobber
